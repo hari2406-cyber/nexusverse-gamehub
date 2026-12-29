@@ -1,6 +1,7 @@
 /* Procedural materials: layered grain, luminous edges and reflected light. */
-.dungeon-intro { background: #080307; isolation: isolate; }
-.cybercore-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: -2; }
+.dungeon-intro { background: #080307; isolation: isolate; min-height: 100vh; min-height: 100dvh; width: 100%; }
+.cybercore-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: -2; }
+.intro-sound { display: block; margin-top: 18px; padding: 8px 12px; border: 1px solid #8f344a; border-radius: 20px; background: #180b12d9; color: #f6d9e2; font-size: .8rem; }
 .cybercore-overlay { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg,rgba(4,2,5,.84),rgba(4,2,5,.28) 56%,rgba(4,2,5,.08)),linear-gradient(0deg,#05020777,transparent 40%); }
 .dungeon-intro::before { z-index: -1; }
 .intro-content { position: relative; z-index: 2; text-shadow: 0 2px 18px #000; }

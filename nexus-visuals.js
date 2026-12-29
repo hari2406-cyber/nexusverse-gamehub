@@ -9,6 +9,26 @@ function updateCyberVideos() {
 updateCyberVideos();
 motionPreference.addEventListener('change', updateCyberVideos);
 
+// Browsers may block audible autoplay until the visitor interacts.
+const introVoice = document.getElementById('introVoice');
+const introSound = document.getElementById('introSound');
+if (introVoice && introSound) {
+  const syncVoice = () => {
+    introSound.setAttribute('aria-pressed', String(!introVoice.paused));
+    introSound.textContent = introVoice.paused ? '♪ Play intro voice' : '♪ Stop intro voice';
+  };
+  const tryVoice = () => introVoice.play().then(syncVoice).catch(syncVoice);
+  tryVoice();
+  introSound.addEventListener('click', () => {
+    if (introVoice.paused) { introVoice.currentTime = 0; tryVoice(); }
+    else { introVoice.pause(); syncVoice(); }
+  });
+  introVoice.addEventListener('ended', syncVoice);
+  document.getElementById('enterHubBtn')?.addEventListener('click', () => {
+    introVoice.pause(); syncVoice();
+  });
+}
+
 // Only a user gesture enables sound. Muting never stops the visual.
 const hubVisual = document.getElementById('hubVisual');
 const musicToggle = document.getElementById('musicToggle');
