@@ -1,0 +1,24 @@
+/* Procedural materials: layered grain, luminous edges and reflected light. */
+.module-section { margin: 64px 0; }
+.module-intro { color: #bcadb3; margin: 12px 0 22px; }
+.module-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 16px; }
+.module-card { --glow: #56e8ff; position: relative; isolation: isolate; overflow: hidden; min-height: 180px; padding: 22px; text-align: left; color: #fff; border: 1px solid color-mix(in srgb,var(--glow),transparent 60%); border-radius: 14px; background: radial-gradient(ellipse at 80% 15%,color-mix(in srgb,var(--glow),transparent 62%),transparent 48%),linear-gradient(155deg,#191921,#08090f 65%,#171721); box-shadow: inset 0 1px 0 #ffffff30, inset 0 -18px 30px #0008, 0 12px 24px #0008; transition: transform .2s, box-shadow .2s; }
+.module-card::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .28; background: repeating-linear-gradient(118deg,transparent 0 4px,#ffffff16 5px,transparent 6px 11px),repeating-linear-gradient(0deg,transparent 0 16px,#ffffff12 17px,transparent 18px 32px); }
+.module-card::after { content: ''; position: absolute; left: 15%; right: 15%; bottom: -22px; height: 30px; background: var(--glow); filter: blur(18px); opacity: .65; pointer-events: none; }
+.module-card:hover, .module-card:focus-visible { transform: translateY(-4px); box-shadow: inset 0 1px 0 #ffffff50,0 0 22px color-mix(in srgb,var(--glow),transparent 72%),0 16px 26px #0009; }
+.module-card span,.module-card strong,.module-card small { display: block; }
+.module-card span { color: var(--glow); font-size: .72rem; letter-spacing: .15em; text-shadow: 0 0 12px var(--glow); }
+.module-card strong { font: 700 1.35rem 'Cinzel',serif; margin: 24px 0 8px; }
+.module-card small { color: #ddd; }
+.module-card[data-realm="orbit"] { --glow: #ab86ff; }
+.module-card[data-realm="rune"] { --glow: #ffb95c; }
+.module-card[data-realm="tide"] { --glow: #43f4b5; }
+.module-card[data-realm="forge"] { --glow: #ff657e; }
+.module-card[data-realm="aurora"] { --glow: #86acff; }
+.dungeon-intro { background-image: radial-gradient(ellipse at 74% 79%,#6a142c55,transparent 36%),repeating-linear-gradient(115deg,#ffffff06 0 1px,transparent 1px 13px),linear-gradient(180deg,#08030b,#200910 62%,#060409); }
+.dungeon-intro .castle { filter: drop-shadow(0 0 9px #e72a443f); }
+.dungeon-intro .blood-moon { box-shadow: 0 0 50px #ff253855,0 0 130px #ad123735; }
+.dungeon-intro .ground-fog { background: radial-gradient(ellipse,#e72a4435,transparent 65%); }
+.game-card { background-image: repeating-linear-gradient(115deg,#ffffff08 0 1px,transparent 1px 12px),radial-gradient(ellipse at 75% 15%,#681a2a55,transparent 50%),linear-gradient(155deg,#1d1118,#0c080d); box-shadow: inset 0 1px 0 #ffffff20,inset 0 -20px 25px #0006,0 12px 25px #0007; }
+.game-card:hover { box-shadow: inset 0 1px 0 #ffffff35,0 0 24px #ed345044,0 14px 28px #0008; }
+@media (prefers-reduced-motion: reduce) { .module-card { transition: none; } }
