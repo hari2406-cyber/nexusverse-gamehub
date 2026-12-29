@@ -75,11 +75,10 @@
     </div>
   </header>
 
+  <div class="hub-video-backdrop" aria-hidden="true">
+    <video id="hubVisual" autoplay muted loop playsinline preload="metadata" src="nexus-community-visual.mp4"></video>
+  </div>
   <main class="main-container">
-    <section class="community-visual" aria-label="NexusVerse visual ambience">
-      <video id="hubVisual" class="hub-cyber-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" src="nexus-community-visual.mp4"></video>
-      <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false">♪ Music off</button>
-    </section>
     <aside class="announcement-banner" id="announcementBanner" role="status" hidden>
       <p id="announcementText"></p>
       <button id="dismissAnnouncement" type="button" aria-label="Dismiss announcement">×</button>
@@ -353,6 +352,7 @@
     });
   </script>
 
+  <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false">♪ Music off</button>
   <script type="module" src="app.js"></script>
   <script src="nexus-visuals.js" defer></script>
 </body>

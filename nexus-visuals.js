@@ -12,6 +12,16 @@ motionPreference.addEventListener('change', updateCyberVideos);
 // Only a user gesture enables sound. Muting never stops the visual.
 const hubVisual = document.getElementById('hubVisual');
 const musicToggle = document.getElementById('musicToggle');
+const hubStart = document.getElementById('hub');
+function updateHubVisibility() {
+  if (!hubStart) return;
+  const entered = hubStart.getBoundingClientRect().top < window.innerHeight;
+  document.body.classList.toggle('hub-entered', entered);
+  if (!entered && hubVisual) hubVisual.muted = true;
+}
+window.addEventListener('scroll', updateHubVisibility, { passive: true });
+window.addEventListener('resize', updateHubVisibility);
+updateHubVisibility();
 if (hubVisual && musicToggle) {
   function syncMusicButton() {
     musicToggle.setAttribute('aria-pressed', String(!hubVisual.muted));
