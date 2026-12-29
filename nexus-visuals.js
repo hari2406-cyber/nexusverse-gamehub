@@ -9,6 +9,29 @@ function updateCyberVideos() {
 updateCyberVideos();
 motionPreference.addEventListener('change', updateCyberVideos);
 
+// Only a user gesture enables sound. Muting never stops the visual.
+const hubVisual = document.getElementById('hubVisual');
+const musicToggle = document.getElementById('musicToggle');
+if (hubVisual && musicToggle) {
+  function syncMusicButton() {
+    musicToggle.setAttribute('aria-pressed', String(!hubVisual.muted));
+    musicToggle.textContent = hubVisual.muted ? '♪ Music off' : '♪ Music on';
+  }
+  musicToggle.addEventListener('click', async () => {
+    if (!hubVisual.muted) {
+      hubVisual.muted = true;
+      syncMusicButton();
+      return;
+    }
+    hubVisual.muted = false;
+    try { await hubVisual.play(); }
+    catch { hubVisual.muted = true; }
+    syncMusicButton();
+  });
+  hubVisual.addEventListener('volumechange', syncMusicButton);
+  syncMusicButton();
+}
+
 // Launch each procedural realm in the existing game player.
 document.querySelectorAll('[data-realm]').forEach(button => {
   button.addEventListener('click', () => {

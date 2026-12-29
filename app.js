@@ -371,6 +371,8 @@ onAuthStateChanged(auth, (user) => {
   const signupBtn = document.getElementById('signupBtn');
   const userProfile = document.getElementById('userProfile');
   const userName = document.getElementById('userName');
+  const authSection = document.getElementById('authSection');
+  if (authSection) authSection.style.display = user ? 'none' : '';
 
   if (user) {
     if (loginBtn) loginBtn.style.display = 'none';

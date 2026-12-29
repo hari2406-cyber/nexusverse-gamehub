@@ -1,6 +1,6 @@
 /* Procedural materials: layered grain, luminous edges and reflected light. */
 .dungeon-intro { background: #080307; isolation: isolate; }
-.cybercore-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.cybercore-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: -2; }
 .cybercore-overlay { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg,rgba(4,2,5,.84),rgba(4,2,5,.28) 56%,rgba(4,2,5,.08)),linear-gradient(0deg,#05020777,transparent 40%); }
 .dungeon-intro::before { z-index: -1; }
 .intro-content { position: relative; z-index: 2; text-shadow: 0 2px 18px #000; }
@@ -8,6 +8,10 @@
 .hub-cyber-strip { position: relative; height: clamp(100px,18vw,230px); overflow: hidden; border: 1px solid #842039; border-radius: 12px; margin-bottom: 26px; background: #18070e; }
 .hub-cyber-video { width: 100%; height: 100%; object-fit: cover; opacity: .85; }
 .hub-cyber-strip::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg,#0003 0 1px,transparent 2px 5px),linear-gradient(0deg,#10040c55,transparent 65%); }
+.community-visual { position: relative; overflow: hidden; border-radius: 14px; background: #080609; border: 1px solid #59303d; margin-bottom: 28px; }
+.community-visual .hub-cyber-video { display: block; width: 100%; height: clamp(180px,35vw,420px); object-fit: contain; opacity: 1; }
+.music-toggle { position: absolute; right: 14px; bottom: 14px; z-index: 1; padding: 9px 15px; color: white; background: #160b12e8; border: 1px solid #a34861; border-radius: 24px; }
+.music-toggle[aria-pressed="true"] { background: #702139; }
 @media (max-width: 700px) { .cybercore-video { object-position: 60% center; } .cybercore-overlay { background: #08020a75; } }
 .module-section { margin: 64px 0; }
 .module-intro { color: #bcadb3; margin: 12px 0 22px; }

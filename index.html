@@ -66,7 +66,7 @@
       <a href="admin.html" class="admin-link">⚔ Admin</a>
       <div id="authSection" class="auth-section">
         <button class="login-btn" id="loginBtn" type="button" onclick="openAuthModal()">LOGIN</button>
-        <a href="signup.html" class="signup-btn">SIGN UP</a>
+        <a href="signup.html" class="signup-btn" id="signupBtn">SIGN UP</a>
       </div>
       <div id="userProfile" class="user-profile" style="display:none;">
         <span id="userName"></span>
@@ -76,9 +76,10 @@
   </header>
 
   <main class="main-container">
-    <div class="hub-cyber-strip" aria-hidden="true">
-      <video class="hub-cyber-video" autoplay muted loop playsinline preload="metadata" tabindex="-1" src="cybercore-glitch.mp4"></video>
-    </div>
+    <section class="community-visual" aria-label="NexusVerse visual ambience">
+      <video id="hubVisual" class="hub-cyber-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" src="nexus-community-visual.mp4"></video>
+      <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false">♪ Music off</button>
+    </section>
     <aside class="announcement-banner" id="announcementBanner" role="status" hidden>
       <p id="announcementText"></p>
       <button id="dismissAnnouncement" type="button" aria-label="Dismiss announcement">×</button>
