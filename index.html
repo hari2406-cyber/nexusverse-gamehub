@@ -38,7 +38,7 @@
       </a>
 
       <a href="#hub" class="descend-link">☠ DESCEND</a>
-      <button class="intro-sound" id="introSound" type="button" aria-pressed="false">♪ Play intro voice</button>
+      <button class="intro-sound" id="introSound" type="button" aria-pressed="true">♪ Mute website audio</button>
     </div>
   </section>
 
@@ -111,6 +111,7 @@
         </div>
 
         <div class="player-tools">
+          <button type="button" id="resumeHubAudio">♪ RESUME HUB AUDIO</button>
           <button type="button" onclick="toggleTheater()">🎭 THEATER</button>
           <button type="button" onclick="reloadGame()">↻ REFRESH</button>
           <button type="button" onclick="toggleFullscreen()">⛶ FULLSCREEN</button>
@@ -294,6 +295,7 @@
     });
 
     function playGame(title, url) {
+      if (window.silenceWebsiteForGame) window.silenceWebsiteForGame();
       var frame = document.getElementById('gameFrame');
       var titleElement = document.getElementById('currentGameTitle');
       var player = document.getElementById('gamePlayer');
@@ -354,7 +356,7 @@
     });
   </script>
 
-  <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false">♪ Music off</button>
+  <button id="musicToggle" class="music-toggle" type="button" aria-pressed="true">♪ Sound on</button>
   <script type="module" src="app.js"></script>
   <script src="nexus-visuals.js" defer></script>
 </body>

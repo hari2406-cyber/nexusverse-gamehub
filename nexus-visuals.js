@@ -9,62 +9,78 @@ function updateCyberVideos() {
 updateCyberVideos();
 motionPreference.addEventListener('change', updateCyberVideos);
 
-// Browsers may block audible autoplay until the visitor interacts.
+// Website audio: browsers can block audible autoplay until a user gesture.
 const introVoice = document.getElementById('introVoice');
 const introSound = document.getElementById('introSound');
-if (introVoice && introSound) {
-  const syncVoice = () => {
-    introSound.setAttribute('aria-pressed', String(!introVoice.paused));
-    introSound.textContent = introVoice.paused ? '♪ Play intro voice' : '♪ Stop intro voice';
-  };
-  const tryVoice = () => introVoice.play().then(syncVoice).catch(syncVoice);
-  tryVoice();
-  introSound.addEventListener('click', () => {
-    if (introVoice.paused) { introVoice.currentTime = 0; tryVoice(); }
-    else { introVoice.pause(); syncVoice(); }
-  });
-  introVoice.addEventListener('ended', syncVoice);
-  document.getElementById('enterHubBtn')?.addEventListener('click', () => {
-    introVoice.pause(); syncVoice();
-  });
-}
-
-// Only a user gesture enables sound. Muting never stops the visual.
 const hubVisual = document.getElementById('hubVisual');
 const musicToggle = document.getElementById('musicToggle');
 const hubStart = document.getElementById('hub');
+let soundEnabled = true, inHub = false, inGame = false;
+function syncAudioControls() {
+  if (introSound) {
+    introSound.setAttribute('aria-pressed', String(soundEnabled));
+    introSound.textContent = soundEnabled ? '♪ Mute website audio' : '♪ Enable website audio';
+  }
+  if (musicToggle) {
+    musicToggle.setAttribute('aria-pressed', String(soundEnabled && !inGame));
+    musicToggle.textContent = soundEnabled ? '♪ Sound on' : '♪ Sound off';
+  }
+}
+function startVoice() {
+  if (!introVoice || !soundEnabled || inGame || !introVoice.paused || introVoice.ended) return;
+  introVoice.play().then(syncAudioControls).catch(syncAudioControls);
+}
+function startHubSound() {
+  if (!hubVisual) return;
+  hubVisual.muted = !soundEnabled || !inHub || inGame;
+  hubVisual.play().catch(() => { hubVisual.muted = true; });
+}
+function setWebsiteSound(enabled) {
+  soundEnabled = enabled;
+  if (!enabled) introVoice?.pause();
+  else startVoice();
+  startHubSound();
+  syncAudioControls();
+}
 function updateHubVisibility() {
   if (!hubStart) return;
   const entered = hubStart.getBoundingClientRect().top < window.innerHeight;
+  if (entered !== inHub) {
+    inHub = entered;
+    if (!entered) inGame = false;
+    startHubSound();
+  }
   document.body.classList.toggle('hub-entered', entered);
-  if (!entered && hubVisual) hubVisual.muted = true;
 }
 window.addEventListener('scroll', updateHubVisibility, { passive: true });
 window.addEventListener('resize', updateHubVisibility);
 updateHubVisibility();
-if (hubVisual && musicToggle) {
-  function syncMusicButton() {
-    musicToggle.setAttribute('aria-pressed', String(!hubVisual.muted));
-    musicToggle.textContent = hubVisual.muted ? '♪ Music off' : '♪ Music on';
-  }
-  musicToggle.addEventListener('click', async () => {
-    if (!hubVisual.muted) {
-      hubVisual.muted = true;
-      syncMusicButton();
-      return;
-    }
-    hubVisual.muted = false;
-    try { await hubVisual.play(); }
-    catch { hubVisual.muted = true; }
-    syncMusicButton();
-  });
-  hubVisual.addEventListener('volumechange', syncMusicButton);
-  syncMusicButton();
-}
+startVoice();
+// Retry after interaction when the browser rejects audible autoplay.
+document.addEventListener('pointerdown', () => { startVoice(); if (inHub) startHubSound(); }, { passive: true });
+document.addEventListener('keydown', () => { startVoice(); if (inHub) startHubSound(); });
+introSound?.addEventListener('click', () => setWebsiteSound(!soundEnabled));
+musicToggle?.addEventListener('click', () => setWebsiteSound(!soundEnabled));
+introVoice?.addEventListener('ended', syncAudioControls);
+// Called by all game launch paths. The game's iframe controls its own audio.
+window.silenceWebsiteForGame = () => {
+  inGame = true;
+  introVoice?.pause();
+  if (hubVisual) hubVisual.muted = true;
+  syncAudioControls();
+};
+window.addEventListener('blur', () => {
+  if (document.activeElement === document.getElementById('gameFrame')) window.silenceWebsiteForGame();
+});
+document.getElementById('resumeHubAudio')?.addEventListener('click', () => {
+  inGame = false; startHubSound(); syncAudioControls();
+});
+syncAudioControls();
 
 // Launch each procedural realm in the existing game player.
 document.querySelectorAll('[data-realm]').forEach(button => {
   button.addEventListener('click', () => {
+    window.silenceWebsiteForGame();
     const title = button.querySelector('strong').textContent;
     const frame = document.getElementById('gameFrame');
     if (!frame) return;
