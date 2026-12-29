@@ -1,3 +1,14 @@
+// Respect reduced-motion settings for the decorative video loops.
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+function updateCyberVideos() {
+  document.querySelectorAll('.cybercore-video, .hub-cyber-video').forEach(video => {
+    if (motionPreference.matches) video.pause();
+    else video.play().catch(() => {});
+  });
+}
+updateCyberVideos();
+motionPreference.addEventListener('change', updateCyberVideos);
+
 // Launch each procedural realm in the existing game player.
 document.querySelectorAll('[data-realm]').forEach(button => {
   button.addEventListener('click', () => {

@@ -18,34 +18,10 @@
 
   <!-- CINEMATIC OPENING -->
   <section class="dungeon-intro" id="intro">
-    <div class="blood-moon"></div>
-    <div class="castle"></div>
-    <div class="ground-fog fog-one"></div>
-    <div class="ground-fog fog-two"></div>
-
-    <div class="embers" aria-hidden="true">
-      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-    </div>
-
-    <!-- Demon silhouette — no weapon/slash animation -->
-    <div class="boss-scene" aria-hidden="true">
-      <div class="boss-aura"></div>
-      <div class="demon-boss">
-        <div class="horn horn-left"></div>
-        <div class="horn horn-right"></div>
-        <div class="demon-head">
-          <span class="eye eye-left"></span>
-          <span class="eye eye-right"></span>
-        </div>
-        <div class="demon-neck"></div>
-        <div class="demon-cloak"></div>
-        <div class="demon-arm arm-left"></div>
-        <div class="demon-arm arm-right"></div>
-        <div class="demon-hand hand-left"></div>
-        <div class="demon-hand hand-right"></div>
-      </div>
-    </div>
+    <video class="cybercore-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+      <source src="cybercore-glitch.mp4" type="video/mp4">
+    </video>
+    <div class="cybercore-overlay" aria-hidden="true"></div>
 
     <div class="intro-content">
       <div class="intro-eyebrow">THE GATES HAVE OPENED</div>
@@ -65,7 +41,7 @@
   </section>
 
   <!-- NAVIGATION -->
-  <header class="navbar">
+  <header class="navbar" id="hub">
     <a href="#intro" class="brand">
       <span class="brand-mark">☠</span>
       <span>NEXUSVERSE</span>
@@ -99,7 +75,10 @@
     </div>
   </header>
 
-  <main id="hub" class="main-container">
+  <main class="main-container">
+    <div class="hub-cyber-strip" aria-hidden="true">
+      <video class="hub-cyber-video" autoplay muted loop playsinline preload="metadata" tabindex="-1" src="cybercore-glitch.mp4"></video>
+    </div>
     <aside class="announcement-banner" id="announcementBanner" role="status" hidden>
       <p id="announcementText"></p>
       <button id="dismissAnnouncement" type="button" aria-label="Dismiss announcement">×</button>
