@@ -150,6 +150,10 @@ const firebaseConfig = {
   messagingSenderId: "481484791977",
   appId: "1:481484791977:web:b39792bbc9f8203a2349b8"
 };
+// Bootstrap admin until the `admin: true` custom claim is set on this account
+// via scripts/set-admin-claim.js in the private nexusverse-source repo.
+const BOOTSTRAP_ADMIN_UID = "HQFbiYuVZBWN6bAEMpKrNcTWkM52";
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -170,7 +174,7 @@ $("aLogin").onclick = async () => {
 onAuthStateChanged(auth, async user => {
   if (!user) { $("gate").style.display = "block"; $("app").style.display = "none"; return; }
   const token = await user.getIdTokenResult(true);
-  if (token.claims.admin !== true) {
+  if (token.claims.admin !== true && user.uid !== BOOTSTRAP_ADMIN_UID) {
     await signOut(auth);
     $("gate").style.display = "block"; $("app").style.display = "none";
     gateMsg("Access denied. Admin claim (admin: true) is required on this account.", false);
