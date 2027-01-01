@@ -56,6 +56,7 @@ th{color:#a88b8e;font-weight:normal}
   <button data-t="dash" class="active">Analytics</button>
   <button data-t="add">Add Game</button>
   <button data-t="mod">Moderation</button>
+  <button data-t="comments">Comments</button>
   <button data-t="users">Users</button>
 </nav>
 <div id="msg"></div>
@@ -87,11 +88,12 @@ th{color:#a88b8e;font-weight:normal}
     <h3 id="formTitle">Add / Edit Game</h3>
     <input type="hidden" id="gId">
     <label>Title</label><input id="gTitle">
+    <label>Game ID (slug, used for comments & scores)</label><input id="gSlug" placeholder="vice-rider">
     <label>Description</label><textarea id="gDesc" rows="3"></textarea>
     <label>Category</label>
     <select id="gCat"><option>Action</option><option>Puzzle</option><option>Racing</option><option>Shooter</option><option>Strategy</option><option>Sports</option><option>Arcade</option><option>Multiplayer</option></select>
-    <label>Game URL (iframe / hosted index.html)</label><input id="gUrl" placeholder="https://...">
-    <label>OR upload your game as a single .html file (max ~900 KB)</label><input id="gFile" type="file" accept=".html,.htm">
+    <label>Game URL (hosted index.html, including Godot Web exports)</label><input id="gUrl" placeholder="games/vice-rider/index.html">
+    <label>OR upload a single-file .html game (max ~900 KB)</label><input id="gFile" type="file" accept=".html,.htm">
     <label>Thumbnail URL</label><input id="gThumb" placeholder="https://...">
     <label>Cover Banner URL</label><input id="gBanner" placeholder="https://...">
     <button class="btn" id="saveGame">Save Game</button>
@@ -108,10 +110,23 @@ th{color:#a88b8e;font-weight:normal}
   </div>
 </section>
 
+<section id="comments">
+  <div class="panel wrap">
+    <h3>Player Comments</h3>
+    <p style="font-size:13px;color:#a88b8e">Remove rude or spam comments. Deletion is permanent.</p>
+    <table>
+      <thead><tr><th>Game</th><th>Author</th><th>Comment</th><th>Action</th></tr></thead>
+      <tbody id="commentRows"></tbody>
+    </table>
+  </div>
+</section>
+
 <section id="users">
   <div class="panel wrap">
+    <h3>Registered Users</h3>
+    <p style="font-size:13px;color:#a88b8e">Admin rights are set with a Firebase Auth custom claim (<code>admin: true</code>) from the private source project, not from this page.</p>
     <table>
-      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
       <tbody id="userRows"></tbody>
     </table>
   </div>
@@ -123,7 +138,7 @@ th{color:#a88b8e;font-weight:normal}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, setDoc, serverTimestamp }
+import { getFirestore, collection, getDocs, doc, addDoc, updateDoc, deleteDoc, setDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -134,9 +149,6 @@ const firebaseConfig = {
   messagingSenderId: "481484791977",
   appId: "1:481484791977:web:b39792bbc9f8203a2349b8"
 };
-// >>> PUT YOUR ADMIN EMAIL(S) HERE <<<
-const ADMIN_EMAILS = ["hariharasudan2406@gmail.com"];
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -144,7 +156,7 @@ const $ = id => document.getElementById(id);
 const say = (t, ok = true) => { $("msg").style.color = ok ? "#22c55e" : "#ef4444"; $("msg").textContent = t; setTimeout(() => $("msg").textContent = "", 4000); };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-let games = [], users = [], sessions = [], charts = {};
+let games = [], users = [], sessions = [], comments = [], charts = {};
 Chart.defaults.color = '#d8c4c5'; Chart.defaults.borderColor = '#3d1418';
 
 const gateMsg = (t, ok) => { $("gateMsg").style.color = ok ? "#a88b8e" : "#ef4444"; $("gateMsg").textContent = t; };
@@ -156,11 +168,11 @@ $("aLogin").onclick = async () => {
 
 onAuthStateChanged(auth, async user => {
   if (!user) { $("gate").style.display = "block"; $("app").style.display = "none"; return; }
-  const isAdmin = ADMIN_EMAILS.map(e => e.toLowerCase()).includes((user.email || "").toLowerCase());
-  if (!isAdmin) {
+  const token = await user.getIdTokenResult(true);
+  if (token.claims.admin !== true) {
     await signOut(auth);
     $("gate").style.display = "block"; $("app").style.display = "none";
-    gateMsg("Access denied. This account is not an admin.", false);
+    gateMsg("Access denied. Admin claim (admin: true) is required on this account.", false);
     return;
   }
   $("gate").style.display = "none"; $("app").style.display = "block";
@@ -181,7 +193,8 @@ async function loadAll() {
     games = (await getDocs(collection(db, "games"))).docs.map(d => ({ id: d.id, ...d.data() }));
     users = (await getDocs(collection(db, "users"))).docs.map(d => ({ id: d.id, ...d.data() }));
     try { sessions = (await getDocs(collection(db, "sessions"))).docs.map(d => d.data()); } catch (e) { sessions = []; }
-    renderDash(); renderGames(); renderUsers();
+    comments = (await getDocs(collection(db, "comments"))).docs.map(d => ({ id: d.id, ...d.data() }));
+    renderDash(); renderGames(); renderComments(); renderUsers();
   } catch (e) { say("Load error: " + e.code + " (check Firestore rules)", false); }
 }
 
@@ -241,7 +254,7 @@ $("gameRows").onclick = async e => {
     if (a === "feature") await updateDoc(doc(db, "games", id), { featured: !g.featured });
     if (a === "del") { if (!confirm("Delete this game?")) return; await deleteDoc(doc(db, "games", id)); }
     if (a === "edit") {
-      $("gId").value = id; $("gTitle").value = g.title || ""; $("gDesc").value = g.description || "";
+      $("gId").value = id; $("gTitle").value = g.title || ""; $("gSlug").value = g.gameId || id; $("gDesc").value = g.description || "";
       $("gCat").value = g.category || "Action"; $("gUrl").value = g.gameUrl || "";
       $("gThumb").value = g.thumbnailUrl || ""; $("gBanner").value = g.bannerUrl || "";
       document.querySelector('[data-t="add"]').click(); return;
@@ -250,22 +263,27 @@ $("gameRows").onclick = async e => {
   } catch (err) { say("Error: " + err.code, false); }
 };
 
+const slugify = s => String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 $("saveGame").onclick = async () => {
+  const id = $("gId").value.trim();
+  const gameId = slugify($("gSlug").value || $("gTitle").value);
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(gameId)) return say("Use a Game ID of lowercase letters, numbers and hyphens.", false);
   const data = {
+    gameId,
     title: $("gTitle").value.trim(), description: $("gDesc").value.trim(), category: $("gCat").value,
     gameUrl: $("gUrl").value.trim(), thumbnailUrl: $("gThumb").value.trim(), bannerUrl: $("gBanner").value.trim()
   };
   const f = $("gFile").files[0];
   if (f) {
-    if (f.size > 900000) return say("File too big (max ~900 KB). Put big games in the repo and use a URL.", false);
+    if (f.size > 900000) return say("File too big (max ~900 KB). Put big games (e.g. Godot Web exports) in the deployed build and use a Game URL.", false);
     data.htmlContent = await f.text();
   }
-  if (!data.title || (!data.gameUrl && !data.htmlContent && !$("gId").value)) return say("Title and a Game URL or .html file are required", false);
+  if (!data.title || (!data.gameUrl && !data.htmlContent && !id)) return say("Title and a Game URL or .html file are required", false);
   try {
-    const id = $("gId").value;
     if (id) await updateDoc(doc(db, "games", id), data);
     else {
-      await addDoc(collection(db, "games"), { ...data, status: "approved", featured: false, playCount: 0, rating: 0, ratingCount: 0, uploadedBy: auth.currentUser.uid, createdAt: serverTimestamp() });
+      await setDoc(doc(db, "games", gameId), { ...data, status: "approved", featured: false, playCount: 0, rating: 0, ratingCount: 0, uploadedBy: auth.currentUser.uid, createdAt: serverTimestamp() });
       await addDoc(collection(db, "notifications"), { userId: "all", type: "new_game", title: "New game!", message: data.title + " was just added.", isRead: false, timestamp: serverTimestamp() });
     }
     say("Game saved"); $("clearForm").click(); loadAll();
@@ -285,19 +303,28 @@ $("sendAnnouncement").onclick = async () => {
     say("Announcement published");
   } catch (err) { say("Error: " + err.code, false); }
 };
-$("clearForm").onclick = () => { ["gId", "gTitle", "gDesc", "gUrl", "gThumb", "gBanner", "gFile"].forEach(i => $(i).value = ""); };
+$("clearForm").onclick = () => { ["gId", "gTitle", "gSlug", "gDesc", "gUrl", "gThumb", "gBanner", "gFile"].forEach(i => $(i).value = ""); };
+
+function renderComments() {
+  const list = [...comments].sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+  $("commentRows").innerHTML = list.map(c => `<tr>
+    <td>${esc(c.gameId)}</td><td>${esc(c.authorName)}</td>
+    <td>${esc(c.text)}</td>
+    <td><button class="btn red" data-del-comment="${c.id}">Delete</button></td></tr>`).join("")
+    || "<tr><td colspan=4>No comments yet.</td></tr>";
+}
+$("commentRows").onclick = async e => {
+  const id = e.target.dataset.delComment; if (!id) return;
+  if (!confirm("Delete this comment?")) return;
+  try { await deleteDoc(doc(db, "comments", id)); say("Comment deleted"); loadAll(); }
+  catch (err) { say("Error: " + err.code, false); }
+};
 
 function renderUsers() {
   $("userRows").innerHTML = users.map(u => `<tr>
-    <td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.role || "player")}</td>
-    <td><button class="btn gray" data-id="${u.id}" data-r="${u.role === "admin" ? "player" : "admin"}">Make ${u.role === "admin" ? "Player" : "Admin"}</button></td></tr>`).join("")
-    || "<tr><td colspan=4>No users found.</td></tr>";
+    <td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.role || "player")}</td></tr>`).join("")
+    || "<tr><td colspan=3>No users found.</td></tr>";
 }
-$("userRows").onclick = async e => {
-  const id = e.target.dataset.id; if (!id) return;
-  try { await setDoc(doc(db, "users", id), { role: e.target.dataset.r }, { merge: true }); say("Role updated"); loadAll(); }
-  catch (err) { say("Error: " + err.code, false); }
-};
 </script>
 </body>
 </html>

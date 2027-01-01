@@ -1,0 +1,20 @@
+# Private source / Godot project files must never be in the public Pages repo
+.godot/
+*.gd
+*.tscn
+*.tres
+project.godot
+firestore.rules
+firebase.json
+serviceAccount*.json
+*.env
+.env.*
+kenney-car-kit/
+*.zip
+*.psd
+*.blend
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
