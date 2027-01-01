@@ -1,6 +1,6 @@
 # Speed to the City
 
-Chennai district prototype. This folder serves the lightweight 2D browser version (`index.html` + `game.js`).
+Chennai bike-taxi prototype. The hub launches the Godot 4.8 3D Web build from `games/speed-to-city/index.html`.
 
-The full Godot 4.8 3D project now lives in the **private** `nexusverse-source` repository (`godot/`), not in this public Pages repo. Only exported Web builds (`index.html`, `.js`, `.wasm`, `.pck`) should be published here, under `games/<slug>/`.
+This folder keeps the lightweight 2D canvas fallback (`index.html` + `game.js`). The Godot source lives in the private `nexusverse-source` repository; only exported Web builds (`index.html`, `.js`, `.wasm`, `.pck`) are published here.
 
