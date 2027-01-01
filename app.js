@@ -82,6 +82,7 @@ const notificationDate = value => {
 };
 
 const gameCommentIds = {
+  'Speed to the City': 'speed-to-city',
   'Flappy Bird': 'flappy-bird', 'Pixel Battle': 'pixel-battle',
   'Cyber Blade': 'cyber-blade', 'Spellcaster Arena': 'spellcaster-arena',
   'Cyber Space Shooter': 'cyber-space-shooter'

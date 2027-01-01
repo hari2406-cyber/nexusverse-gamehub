@@ -18,11 +18,11 @@
 
   <!-- CINEMATIC OPENING -->
   <section class="dungeon-intro" id="intro">
-    <video class="cybercore-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <video class="cybercore-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
       <source src="cybercore-glitch.mp4" type="video/mp4">
     </video>
     <div class="cybercore-overlay" aria-hidden="true"></div>
-    <audio id="introVoice" src="nexus-intro-voice.mp3" preload="auto" autoplay></audio>
+    <audio id="introVoice" src="nexus-intro-voice.mp3" preload="metadata"></audio>
 
     <div class="intro-content">
       <div class="intro-eyebrow">THE GATES HAVE OPENED</div>
@@ -124,9 +124,7 @@
           src="cyber-blade.html"
           title="Cyber Blade"
           loading="lazy"
-          allow="fullscreen; camera; microphone; autoplay; gamepad"
-          allowfullscreen
-          sandbox="allow-scripts allow-same-origin allow-forms">
+          allow="fullscreen; camera; microphone; autoplay; gamepad">
         </iframe>
 
         <div class="frame-corner corner-tl"></div>
@@ -143,7 +141,7 @@
           <span class="small-label">SELECT YOUR DESTINY</span>
           <h2>BATTLE REALMS</h2>
         </div>
-        <span class="game-count">05 GAMES</span>
+        <span class="game-count">06 GAMES</span>
       </div>
 
       <div class="game-grid">
@@ -203,8 +201,8 @@
     </section>
 
     <section class="module-section" id="semesterModules">
-      <div class="catalog-heading"><div><span class="small-label">SEMESTER VI LAB</span><h2>NEW REALMS</h2></div><span class="game-count">06 MODULES</span></div>
-      <p class="module-intro">Six playable procedural arenas. Choose a realm to launch it in the player.</p>
+      <div class="catalog-heading"><div><span class="small-label">EXTRA ARENAS</span><h2>NEW REALMS</h2></div><span class="game-count">06 MINI GAMES</span></div>
+      <p class="module-intro">Six quick procedural arenas. Choose a realm to launch it in the player.</p>
       <div class="module-grid">
         <button class="module-card" data-realm="prism"><span>01 / LIGHT</span><strong>Prism Circuit</strong><small>Collect light crystals.</small></button>
         <button class="module-card" data-realm="orbit"><span>02 / ORBIT</span><strong>Orbit Drift</strong><small>Navigate a moving orbit.</small></button>
@@ -245,6 +243,7 @@
       <div class="community-panel">
         <label for="commentGame">Choose a game</label>
         <select id="commentGame">
+          <option value="speed-to-city">Speed to the City</option>
           <option value="flappy-bird">Flappy Bird</option>
           <option value="pixel-battle">Pixel Battle</option>
           <option value="cyber-blade" selected>Cyber Blade</option>
